@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Routes, Route, NavLink } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Routes, Route, NavLink, useLocation } from "react-router-dom";
 
 const projects = [
   {
@@ -90,6 +90,9 @@ function Home() {
           <NavLink to="/contact" className="btn secondary">
             Contact Me
           </NavLink>
+          <a href="/resume.pdf" className="btn" download>
+            Download Resume ↓
+          </a>
         </div>
       </div>
 
@@ -129,6 +132,17 @@ function About() {
           My goal is to become a skilled technology professional
           and create meaningful solutions through innovation.
         </p>
+
+        <h2>Education</h2>
+        <p><strong>V.S.B. Engineering College, Karur</strong></p>
+        <p>B.E. Electronics and Communication Engineering — 2nd Year</p>
+
+        <h2>Career Objective</h2>
+        <p>
+          To strengthen my technical and problem-solving skills, gain practical
+          experience through projects, and contribute to innovative solutions
+          in the fields of technology and software development.
+        </p>
       </div>
     </section>
   );
@@ -157,6 +171,20 @@ function Skills() {
   );
 }
 
+function ProjectCard({ project, index }) {
+  return (
+    <div className="project-card">
+      <div className="project-number">PROJECT {String(index + 1).padStart(2, "0")}</div>
+      <h2>{project.title}</h2>
+      <p>{project.description}</p>
+      <div className="tech">{project.tech}</div>
+      <a href={project.link} target="_blank" rel="noreferrer" className="project-link">
+        View Project ↗
+      </a>
+    </div>
+  );
+}
+
 function Projects() {
   return (
     <section className="page">
@@ -170,26 +198,7 @@ function Projects() {
 
       <div className="projects-grid">
         {projects.map((project, index) => (
-          <div className="project-card" key={index}>
-            <div className="project-number">
-              PROJECT 0{index + 1}
-            </div>
-
-            <h2>{project.title}</h2>
-
-            <p>{project.description}</p>
-
-            <div className="tech">{project.tech}</div>
-
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noreferrer"
-              className="project-link"
-            >
-              View Project ↗
-            </a>
-          </div>
+          <ProjectCard key={project.title} project={project} index={index} />
         ))}
       </div>
     </section>
@@ -285,13 +294,9 @@ function Contact() {
       </form>
 
       <div className="social-links">
-        <a
-          href="https://github.com/moushminavaladi729-tech"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub ↗
-        </a>
+        <a href="mailto:moushminavaladi729@gmail.com">Email: moushminavaladi729@gmail.com</a>
+        <a href="https://www.linkedin.com/in/moushmi-navaladi-2a907a3b2/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+        <a href="https://github.com/moushminavaladi729-tech" target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
     </section>
   );
@@ -299,6 +304,21 @@ function Contact() {
 
 function App() {
   const [dark, setDark] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const location = useLocation();
+
+  // Scroll to the top whenever the user changes pages.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [location.pathname]);
+
+  // Show the scroll-to-top button after the page is scrolled down.
+  useEffect(() => {
+    const handleScroll = () => setShowScrollTop(window.scrollY > 300);
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <div className={dark ? "app dark" : "app light"}>
@@ -333,6 +353,16 @@ function App() {
           <Route path="/contact" element={<Contact />} />
         </Routes>
       </main>
+
+      {showScrollTop && (
+        <button
+          className="scroll-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Scroll to top"
+        >
+          ↑
+        </button>
+      )}
 
       <footer>
         <p>© 2026 Moushmi Navaladi. All Rights Reserved.</p>
@@ -761,12 +791,34 @@ function App() {
   box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
 }
 
-.profile-photo {
+ .profile-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 50%;
 }
+
+        .social-links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 18px;
+        }
+
+        .scroll-top {
+          position: fixed;
+          right: 24px;
+          bottom: 24px;
+          width: 46px;
+          height: 46px;
+          border: none;
+          border-radius: 50%;
+          background: #9255ed;
+          color: white;
+          font-size: 25px;
+          cursor: pointer;
+          box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+          z-index: 1000;
+        }
   `}
       </style>
     </div>
